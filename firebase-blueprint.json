@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private preferences and metadata for an authenticated HQ owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "languagePref": { "type": "string", "enum": ["en", "km"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "languagePref", "createdAt", "updatedAt"]
+    },
+    "AgentConfig": {
+      "title": "AgentConfig",
+      "description": "Custom configuration, model selection, and system instructions for each specialized AI employee.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "enum": ["manager", "pm", "designer", "frontend", "developer", "qa", "security", "devops", "researcher", "writer"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "provider": { "type": "string", "enum": ["gemini", "claude"] },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "systemPrompt": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "enabled": { "type": "boolean" },
+        "allowedTools": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "agentId", "displayName", "roleTitle", "provider", "model", "systemPrompt", "enabled", "allowedTools", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Connected GitHub repository or registered local project with project brief (stack, rules, decisions) read by every agent before working.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sourceType": { "type": "string", "enum": ["github", "local"] },
+        "repoFullName": { "type": "string", "maxLength": 200 },
+        "defaultBranch": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "stack": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "architectureNotes": { "type": "string", "maxLength": 8000 },
+        "codingStandards": { "type": "string", "maxLength": 4000 },
+        "projectRules": { "type": "string", "maxLength": 4000 },
+        "keyDecisions": { "type": "string", "maxLength": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "sourceType", "repoFullName", "defaultBranch", "stack", "description", "architectureNotes", "codingStandards", "createdAt", "updatedAt"]
+    },
+    "EngineeringTask": {
+      "title": "EngineeringTask",
+      "description": "A multi-agent software engineering mission orchestrated by the AI Manager with lifecycle stage and Definition of Done checklist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "language": { "type": "string", "enum": ["en", "km"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["pending", "planning", "running", "waiting_approval", "completed", "failed", "cancelled"] },
+        "currentStage": { "type": "string", "enum": ["requirements", "design", "code", "review", "test", "staging", "uat", "release"] },
+        "dod": { "type": "object" },
+        "assignedAgents": { "type": "array" },
+        "finalReport": { "type": "string", "maxLength": 16000 },
+        "approvalRequired": { "type": "boolean" },
+        "approvalReason": { "type": "string", "maxLength": 600 },
+        "approvalStatus": { "type": "string", "enum": ["none", "pending", "approved", "rejected"] },
+        "tokenUsage": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "durationMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "projectId", "title", "prompt", "language", "priority", "status", "assignedAgents", "finalReport", "approvalRequired", "approvalReason", "approvalStatus", "tokenUsage", "estimatedCostUsd", "durationMs", "createdAt", "updatedAt"]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "Shared project, agent, or global knowledge record with optional semantic embedding vector.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scope": { "type": "string", "enum": ["project", "agent", "global"] },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "agentId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "enum": ["architecture", "standards", "api_docs", "schema", "decision", "solution", "instruction"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "validated": { "type": "boolean" },
+        "embedding": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "scope", "projectId", "agentId", "category", "title", "content", "validated", "createdAt", "updatedAt"]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Persistent conversation history with the AI Manager and individual agents.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sender": { "type": "string", "enum": ["user", "manager", "agent", "system"] },
+        "language": { "type": "string", "enum": ["en", "km"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "taskId", "agentId", "sender", "language", "content", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security, execution safety, and human approval audit trail (who approved what, when).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "riskLevel": { "type": "string", "enum": ["low", "medium", "high"] },
+        "decision": { "type": "string", "enum": ["executed", "blocked", "approved", "rejected"] },
+        "detail": { "type": "string", "maxLength": 2000 },
+        "approvedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "agentId", "taskId", "action", "riskLevel", "decision", "detail", "createdAt"]
+    },
+    "BoardTask": {
+      "title": "BoardTask",
+      "description": "Kanban task board card created by Vireak Sok or the owner and moved across To Do, In Progress, Review, and Done with Definition of Done gate.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "column": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] },
+        "assignedAgent": { "type": "string", "enum": ["manager", "pm", "designer", "frontend", "developer", "qa", "security", "devops", "researcher", "writer"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "missionId": { "type": "string", "maxLength": 128 },
+        "subtaskId": { "type": "string", "maxLength": 128 },
+        "prUrl": { "type": "string", "maxLength": 400 },
+        "ciStatus": { "type": "string", "enum": ["none", "queued", "in_progress", "passed", "failed"] },
+        "dod": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "column", "assignedAgent", "priority", "projectId", "missionId", "subtaskId", "prUrl", "ciStatus", "createdAt", "updatedAt"]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "Append-only record of each Gemini/Claude API call and estimated cost per agent and per day.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "enum": ["manager", "pm", "designer", "frontend", "developer", "qa", "security", "devops", "researcher", "writer"] },
+        "provider": { "type": "string", "enum": ["gemini", "claude"] },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "source": { "type": "string", "enum": ["mission_plan", "mission_subtask", "mission_report", "direct_chat"] },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "calls": { "type": "number" },
+        "tokens": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "dayKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "agentId", "provider", "model", "source", "taskId", "calls", "tokens", "estimatedCostUsd", "dayKey", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private HQ owner profile and language preference."
+    },
+    "/agentConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/AgentConfig" },
+      "description": "Owner-scoped configuration overrides for the 10 AI specialists."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Connected GitHub and local software projects with shared project briefs."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/EngineeringTask" },
+      "description": "Orchestrated engineering missions, delivery stages, DoD checklist, approvals, and usage stats."
+    },
+    "/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryEntry" },
+      "description": "Centralized knowledge base and semantic embeddings."
+    },
+    "/conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "User-to-manager and agent conversation logs."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only execution safety and human approval audit logs."
+    },
+    "/boardTasks/{boardTaskId}": {
+      "schema": { "$ref": "#/entities/BoardTask" },
+      "description": "Owner-scoped Kanban task board cards synced with multi-agent missions and DoD gates."
+    },
+    "/usageLogs/{usageId}": {
+      "schema": { "$ref": "#/entities/UsageLog" },
+      "description": "Append-only per-call AI API usage and estimated cost ledger per agent and per day."
+    }
+  }
+}

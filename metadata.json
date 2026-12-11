@@ -1,0 +1,6 @@
+{
+  "name": "Aegis HQ — Personal AI Software Engineering Headquarters",
+  "description": "An interactive 3D multi-agent software engineering headquarters with six specialized AI engineers, graph task orchestration, GitHub & semantic memory integration, human approval checkpoints, and English/Khmer voice command.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
