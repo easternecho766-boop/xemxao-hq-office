@@ -1,3 +1,4 @@
+import { AI_NAME } from '../lib/edition.ts';
 import React, { useMemo, useState } from 'react';
 import {
   Area,
@@ -277,7 +278,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         <div className="space-y-1.5 max-w-md mx-auto">
           <h2 className="font-display text-lg font-semibold text-white">No API Usage or Run History Yet</h2>
           <p className="text-sm text-slate-400 leading-relaxed">
-            Gemini API calls, estimated cost per agent and per day, and engineering velocity charts update automatically as you dispatch missions or chat with any specialist.
+            {AI_NAME} calls, estimated cost per agent and per day, and engineering velocity charts update automatically as you dispatch missions or chat with any specialist.
           </p>
         </div>
         <button
@@ -298,7 +299,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
       <section className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
           {
-            label: 'Total Gemini Calls',
+            label: `Total ${AI_NAME} Calls`,
             value: usageSummary.totalCalls.toLocaleString(),
             sub: `${usageSummary.todayCalls} today`,
           },
@@ -336,7 +337,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="font-display text-base font-semibold text-white">
-              Gemini API Calls & Estimated Cost per Day
+              {AI_NAME} Calls & Estimated Cost per Day
             </h2>
             <p className="text-xs text-slate-400">
               Daily model invocations across missions and direct specialist chats paired with estimated spend (USD).
@@ -442,7 +443,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="font-display text-base font-semibold text-white">
-              Gemini API Calls & Estimated Cost per Agent
+              {AI_NAME} Calls & Estimated Cost per Agent
             </h2>
             <p className="text-xs text-slate-400">
               Individual call volume, token footprint, and estimated spend across all ten AI specialists.

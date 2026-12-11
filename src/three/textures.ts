@@ -1,3 +1,4 @@
+import { IS_CLAUDE_EDITION } from '../lib/edition.ts';
 import * as THREE from 'three';
 
 function configureSharpTexture(texture: THREE.CanvasTexture, maxAnisotropy: number): THREE.CanvasTexture {
@@ -408,7 +409,7 @@ export function createMonitorTexture(
     qa: 'QA TEST RUNNER  ·  PLAYWRIGHT & PHPUNIT',
     security: 'SECURITY AUDIT  ·  SEMGREP & TRIVY',
     devops: 'INFRASTRUCTURE  ·  DOCKER / K8S / CI',
-    research: 'RESEARCH LAB  ·  GEMINI GROUNDED SYNTHESIS',
+    research: IS_CLAUDE_EDITION ? 'RESEARCH LAB  ·  CLAUDE SYNTHESIS' : 'RESEARCH LAB  ·  GEMINI GROUNDED SYNTHESIS',
     docs: 'TECHNICAL DOCS  ·  API GUIDES & RELEASES',
   };
   ctx.fillText(titles[mode], 14, 18);

@@ -1,3 +1,4 @@
+import { IS_CLAUDE_EDITION } from '../lib/edition.ts';
 import React, { useEffect, useState } from 'react';
 import { Mic, MicOff, Save, Send, Square, Volume2, X } from 'lucide-react';
 import type {
@@ -208,7 +209,9 @@ export const AgentInspectorDrawer: React.FC<AgentInspectorDrawerProps> = ({
             </div>
             <div className="text-xs text-slate-400">
               <span className="text-slate-300 font-medium">Allowed Tools:</span>{' '}
-              <span className="font-mono text-slate-300">{agent.allowedTools.join(' · ')}</span>
+              <span className="font-mono text-slate-300">{agent.allowedTools
+                  .filter((t) => !IS_CLAUDE_EDITION || !['github_read', 'github_actions_read', 'github_pr_write', 'workspace_inspect'].includes(t))
+                  .join(' · ')}</span>
             </div>
           </div>
 
@@ -356,8 +359,8 @@ export const AgentInspectorDrawer: React.FC<AgentInspectorDrawerProps> = ({
 
           <div className="space-y-2">
             <label className="block text-xs font-medium text-slate-300">Model Provider</label>
-            <div className="grid grid-cols-2 gap-2">
-              {(['gemini', 'claude'] as ModelProvider[]).map((prov) => (
+            <div className={`grid gap-2 ${IS_CLAUDE_EDITION ? 'grid-cols-1' : 'grid-cols-2'}`}>
+              {((IS_CLAUDE_EDITION ? ['claude'] : ['gemini', 'claude']) as ModelProvider[]).map((prov) => (
                 <button
                   key={prov}
                   type="button"
@@ -377,7 +380,9 @@ export const AgentInspectorDrawer: React.FC<AgentInspectorDrawerProps> = ({
                       ? capabilities.geminiConfigured
                         ? 'Ready'
                         : 'Server key needed'
-                      : capabilities.claudeConfigured
+                      : IS_CLAUDE_EDITION
+                        ? 'Runs on your Claude plan · no API key'
+                        : capabilities.claudeConfigured
                         ? 'Ready'
                         : 'Set ANTHROPIC_API_KEY'}
                   </div>

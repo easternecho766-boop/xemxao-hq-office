@@ -1,3 +1,5 @@
+import { AI_NAME, IS_CLAUDE_EDITION } from '../lib/edition.ts';
+import { ClaudeEditionPanel } from './ClaudeEditionPanel.tsx';
 import React, { useMemo, useState } from 'react';
 import { BarChart3, CheckCircle2, LayoutGrid, Plug, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react';
 import type {
@@ -135,13 +137,19 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
           <div>
             <h1 className="font-display text-2xl font-semibold text-white">Engineering Command Center</h1>
             <p className="mt-1 text-sm text-slate-400">
-              Operational overview across ten AI product, design, engineering, and documentation specialists, approval governance, and Gemini API usage.
+              Operational overview across ten AI product, design, engineering, and documentation specialists, approval governance, and {AI_NAME} usage.
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs text-slate-400 font-mono">
             <span>
-              Gemini: {capabilities.geminiConfigured ? 'Ready' : 'Unset'} · MCP:{' '}
-              {capabilities.mcpApiKeyConfigured ? 'Protected' : 'Key Unset'} · GitHub API: Ready
+              {IS_CLAUDE_EDITION ? (
+                <>Agents: Claude (your plan) · Memory: saved in this page · GitHub: via Claude chat</>
+              ) : (
+                <>
+                  Gemini: {capabilities.geminiConfigured ? 'Ready' : 'Unset'} · MCP:{' '}
+                  {capabilities.mcpApiKeyConfigured ? 'Protected' : 'Key Unset'} · GitHub API: Ready
+                </>
+              )}
             </span>
             {userEmail && (
               <button
@@ -252,7 +260,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
               }`}
             >
               <Plug className="w-3.5 h-3.5 shrink-0" />
-              <span>Claude MCP</span>
+              <span>{IS_CLAUDE_EDITION ? 'Inside Claude' : 'Claude MCP'}</span>
             </button>
           </div>
           <span className="text-xs font-mono text-slate-500 tabular-nums">
@@ -268,7 +276,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
             onLaunchMission={onLaunchMission}
           />
         ) : activeTab === 'mcp' ? (
-          <McpConnectPanel capabilities={capabilities} />
+          IS_CLAUDE_EDITION ? <ClaudeEditionPanel /> : <McpConnectPanel capabilities={capabilities} />
         ) : activeTab === 'approvals' ? (
           <section className="space-y-5">
             {/* Approvals Summary Strip */}

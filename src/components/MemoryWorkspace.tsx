@@ -1,3 +1,4 @@
+import { IS_CLAUDE_EDITION } from '../lib/edition.ts';
 import React, { useState } from 'react';
 import { Check, Plus, Search, Trash2 } from 'lucide-react';
 import { DEFAULT_AGENTS, type AgentId, type MemoryRecord, type ProjectRecord } from '../shared/types.ts';
@@ -110,7 +111,7 @@ export const MemoryWorkspace: React.FC<MemoryWorkspaceProps> = ({
           <div>
             <h1 className="font-display text-lg font-semibold text-white">Store Shared Memory</h1>
             <p className="mt-1 text-xs text-slate-400">
-              Records are indexed with Gemini vector embeddings so all ten agents retrieve architecture, schemas, and decisions automatically.
+              {IS_CLAUDE_EDITION ? 'Records are indexed in this page so all ten agents retrieve architecture, schemas, and decisions automatically. Each agent also saves a note here after every finished mission.' : 'Records are indexed with Gemini vector embeddings so all ten agents retrieve architecture, schemas, and decisions automatically.'}
             </p>
           </div>
 

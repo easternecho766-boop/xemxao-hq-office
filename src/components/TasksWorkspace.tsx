@@ -1,3 +1,4 @@
+import { IS_CLAUDE_EDITION } from '../lib/edition.ts';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -183,7 +184,9 @@ export const TasksWorkspace: React.FC<TasksWorkspaceProps> = ({
           <div className="text-xs text-slate-400">
             {subView === 'board'
               ? 'Vireak creates & assigns tasks automatically; engineers move cards as they build, test, and open PRs.'
-              : 'Attach PDFs, Word docs, screenshots, or code — Marcus & Elena can propose GitHub PRs and fix CI failures.'}
+              : IS_CLAUDE_EDITION
+                ? 'Attach PDFs, Word docs, screenshots, or code. For GitHub pull requests, hand the result to Claude in a chat.'
+                : 'Attach PDFs, Word docs, screenshots, or code — Marcus & Elena can propose GitHub PRs and fix CI failures.'}
           </div>
         </div>
 

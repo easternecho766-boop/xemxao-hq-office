@@ -25,6 +25,7 @@ import {
   signOutUser,
   syncUserProfile,
 } from './lib/firebase.ts';
+import { claudeVoice } from './lib/claudeVoice.ts';
 import type {
   AgentId,
   AgentMessage,
@@ -159,6 +160,7 @@ function HQAppContent() {
 
   const stopSpeaking = useCallback(() => {
     speechSeqRef.current += 1;
+    claudeVoice.stopSpeaking();
     if (ttsAbortRef.current) {
       ttsAbortRef.current.abort();
       ttsAbortRef.current = null;
@@ -215,6 +217,21 @@ function HQAppContent() {
       const mySeq = speechSeqRef.current;
       speakingKeyRef.current = cacheKey;
       unlockAudio();
+
+      // Claude edition: speak with Claude's own voice (no audio server needed)
+      if (claudeVoice.hasTts()) {
+        setSpeechStatus('playing');
+        try {
+          await claudeVoice.speak(text, voiceName, effectiveLang);
+        } catch {
+          // Stopped, busy or not allowed: the text stays on screen
+        }
+        if (speechSeqRef.current === mySeq) {
+          speakingKeyRef.current = null;
+          setSpeechStatus('idle');
+        }
+        return;
+      }
 
       try {
         let audioBase64 = ttsCacheRef.current.get(cacheKey);
@@ -506,6 +523,9 @@ function HQAppContent() {
               const { createdAtMs: _c, updatedAtMs: _u, ...taskToPersist } = boardTask;
               void saveBoardTask(userRef.current.uid, taskToPersist);
             }
+          } else if (packet.event === 'memory:saved') {
+            const mem = packet.payload as MemoryRecord;
+            setMemories((prev) => [mem, ...prev.filter((m) => m.id !== mem.id)]);
           } else if (packet.event === 'agent:update') {
             const update = packet.payload as AgentRuntimeState;
             setAgentStates((prev) => ({ ...prev, [update.agentId]: update }));
@@ -778,6 +798,57 @@ function HQAppContent() {
   const handleToggleVoice = useCallback(
     async (target: 'mission' | AgentId = 'mission') => {
       unlockAudio();
+
+      // Claude edition: the mic goes through Claude dictation (pages inside Claude cannot open it directly)
+      if (claudeVoice.hasDictation()) {
+        const dispatch = async (heard: string) => {
+          const transcript = heard.trim();
+          if (!transcript) {
+            setBannerError('No speech was heard. Click the mic, speak, then click it again to send.');
+            return;
+          }
+          const lang: SupportedLanguage = /[\u1780-\u17FF]/.test(transcript) ? 'km' : languageRef.current;
+          if (lang === 'km') {
+            setLanguage('km');
+            languageRef.current = 'km';
+          }
+          setTtsEnabled(true);
+          ttsEnabledRef.current = true;
+          if (target === 'mission') {
+            await handleStartMission(transcript, 'high', lang);
+          } else {
+            await handleDirectAgentMessage(target, transcript, { languageOverride: lang, autoSpeak: true });
+          }
+        };
+        if (isRecording) {
+          setIsRecording(false);
+          setRecordingTarget(null);
+          const heard = await claudeVoice.stopDictation();
+          await dispatch(heard);
+          return;
+        }
+        setBannerError(null);
+        claudeVoice
+          .startDictation({
+            onEnd: (heard) => {
+              setIsRecording(false);
+              setRecordingTarget(null);
+              void dispatch(heard);
+            },
+          })
+          .catch((err: { code?: string }) => {
+            setIsRecording(false);
+            setRecordingTarget(null);
+            setBannerError(
+              err?.code === 'not_granted'
+                ? 'Dictation was not allowed for this page. You can still type your request.'
+                : 'Dictation could not start. Try again, or type your request.'
+            );
+          });
+        setIsRecording(true);
+        setRecordingTarget(target);
+        return;
+      }
       if (isRecording && mediaRecorderRef.current) {
         mediaRecorderRef.current.stop();
         setIsRecording(false);
